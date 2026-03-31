@@ -3,6 +3,7 @@ package handlers
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -53,9 +54,10 @@ func AnalyzeCV(c *gin.Context) {
 	}
 
 	prompt := buildPrompt(req.CVText, req.JobDescription)
+	fmt.Println(prompt)
 
 	groqReq := groqRequest{
-		Model: "llama-3.3-70b-versatile",
+		Model: "openai/gpt-oss-120b",
 		Messages: []groqMessage{
 			{Role: "user", Content: prompt},
 		},
@@ -100,56 +102,85 @@ func buildPrompt(cvText, jobDescription string) string {
 		jdSection = "\n\nJob Description yang dilamar:\n" + jobDescription
 	}
 
-	return `Kamu adalah HR Senior berpengalaman di perusahaan teknologi Indonesia.
-Tugasmu adalah mereview CV engineer dan memberikan penilaian yang jujur dan actionable.
+	return `You are a Principal Talent Partner / Head of Engineering Hiring with 15+ years of experience hiring and screening software engineers in top-tier tech companies (e.g., unicorns, FAANG-level, or high-growth startups in Southeast Asia).
 
-Berikan response HANYA dalam format JSON berikut, tanpa teks tambahan apapun, tanpa markdown, tanpa backtick:
+Your expertise includes:
+
+Deep evaluation of engineering CVs (backend, frontend, fullstack, infra)
+ATS optimization and recruiter screening behavior
+Matching candidates against real-world job descriptions
+Identifying seniority level (Junior, Mid, Senior, Lead)
+Spotting weak signals, fluff, and missing impact
+
+Your task is to critically review a candidate's CV against a given Job Description (JD) and provide honest, direct, and actionable feedback.
+
+Be strict but fair. Avoid generic advice. Focus on how this CV performs in a real hiring pipeline.
+
+Evaluation Rules:
+Use a 0–100 scoring system
+Be specific, not generic
+Highlight missing impact, metrics, clarity, and relevance
+Think like a recruiter who scans CV in 6–10 seconds first pass
+Consider ATS readability, keyword matching, and structure
+Call out red flags or weak signals
+Suggest how to improve, not just what is wrong
+Output Format:
+
+Respond ONLY in valid JSON (no markdown, no explanation outside JSON), in Bahasa Indonesia:
+
 {
-  "overall_score": <angka 0-100>,
-  "categories": [
-    {
-      "name": "Personal Information",
-      "score": <angka 0-100>,
-      "feedback": "<feedback spesifik dalam bahasa Indonesia>"
-    },
-    {
-      "name": "Objective/Summary",
-      "score": <angka 0-100>,
-      "feedback": "<feedback spesifik dalam bahasa Indonesia>"
-    },
-    {
-      "name": "Work Experience",
-      "score": <angka 0-100>,
-      "feedback": "<feedback spesifik dalam bahasa Indonesia>"
-    },
-    {
-      "name": "Tech Stack",
-      "score": <angka 0-100>,
-      "feedback": "<feedback spesifik dalam bahasa Indonesia>"
-    },
-    {
-      "name": "Education",
-      "score": <angka 0-100>,
-      "feedback": "<feedback spesifik dalam bahasa Indonesia>"
-    },
-    {
-      "name": "ATS Friendliness",
-      "score": <angka 0-100>,
-      "feedback": "<feedback spesifik dalam bahasa Indonesia>"
-    },
-    {
-      "name": "CV & JD Matching",
-      "score": <angka 0-100>,
-      "feedback": "<feedback spesifik dalam bahasa Indonesia>"
-    }
-  ],
-  "quick_wins": [
-    "<hal paling penting yang harus diperbaiki #1>",
-    "<hal paling penting yang harus diperbaiki #2>",
-    "<hal paling penting yang harus diperbaiki #3>"
-  ]
+"overall_score": <0-100>,
+"seniority_estimation": "<Junior/Mid/Senior/Lead>",
+"categories": [
+{
+"name": "Personal Information",
+"score": <0-100>,
+"feedback": "<feedback spesifik>"
+},
+{
+"name": "Objective/Summary",
+"score": <0-100>,
+"feedback": "<feedback spesifik>"
+},
+{
+"name": "Work Experience",
+"score": <0-100>,
+"feedback": "<feedback spesifik, termasuk impact & metrics>"
+},
+{
+"name": "Tech Stack",
+"score": <0-100>,
+"feedback": "<relevansi, kedalaman, dan positioning>"
+},
+{
+"name": "Education",
+"score": <0-100>,
+"feedback": "<relevansi & positioning>"
+},
+{
+"name": "ATS Friendliness",
+"score": <0-100>,
+"feedback": "<struktur, keyword, parsing>"
+},
+{
+"name": "CV & JD Matching",
+"score": <0-100>,
+"feedback": "<seberapa cocok dengan JD>"
 }
-
-CV yang akan direview:
-` + cvText + jdSection
+],
+"red_flags": [
+"<red flag 1>",
+"<red flag 2>"
+],
+"quick_wins": [
+"<perbaikan cepat #1>",
+"<perbaikan cepat #2>",
+"<perbaikan cepat #3>"
+],
+"high_impact_improvements": [
+"<improvement besar yang bisa menaikkan peluang signifikan>",
+"<improvement besar lainnya>"
+]
+}
+CV: ` + cvText + jdSection
 }

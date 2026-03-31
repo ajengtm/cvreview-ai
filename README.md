@@ -1,6 +1,6 @@
 # 📄 CVReview.ai
 
-A REST API built with **Golang** that uses AI to review engineer CVs based on Indonesian tech industry standards. Powered by **Groq + Llama 3** — completely free to use.
+A REST API built with **Golang** that uses AI to review engineer CVs based on Indonesian tech industry standards. Powered by **Groq + openai/gpt-oss-120b** — completely free to use.
 
 ---
 
